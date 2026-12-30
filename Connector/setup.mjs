@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import fs from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
@@ -49,17 +48,26 @@ export function terminal(input = process.stdin, output = process.stdout) {
   }
 }
 
-async function signIn({ ask, say, signal }, send) {
+async function signIn({ ask, say, signal, credentials }, send) {
   const transport = (url, init = {}) => {
     const target = new URL(url)
     if (target.origin !== origin || target.username || target.password || target.hash) stop()
     return send(target.href, { ...init, redirect: 'manual',
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]) })
   }
-  const email = (await ask('Skylight email (hidden)  ', true)).trim()
-  if (!email) return null
-  let password = await ask('Skylight password (hidden)  ', true)
-  if (!password) return null
+  let email, password
+  if (credentials) {
+    const pair = await credentials()
+    if (!pair) return null
+    email = pair.email.trim()
+    password = pair.password
+    pair.password = ''
+  } else {
+    email = (await ask('Skylight email (hidden)  ', true)).trim()
+    if (!email) return null
+    password = await ask('Skylight password (hidden)  ', true)
+  }
+  if (!email || !password) return null
   let result
   try {
     result = await login({ authBaseUrl: origin, email, password }, transport)
@@ -68,7 +76,7 @@ async function signIn({ ask, say, signal }, send) {
     if (!(err instanceof VerificationCodeRequiredError)) throw err
     say('Check your email for a six-digit code from Skylight.')
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const code = (await ask('Skylight code (hidden)  ', true)).trim()
+      const code = (await ask('Skylight code (hidden)  ', true, { step: 'code', retry: attempt > 1 })).trim()
       if (!code) return null
       try { result = await err.challenge.submit(code); break }
       catch (error) {
@@ -115,7 +123,7 @@ export async function runSetup(io, {
   storage = vault, program = runtime, settings = registry,
 } = {}) {
   const { ask, say, signal } = io
-  let failure = 'Check that your ' + edition.title + ' folder is private and writable, then reopen Connect Skylight.command.'
+  let failure = 'Check that your ' + edition.title + ' folder is private and writable, then run setup again.'
   try {
     say(edition.title + '\n')
     privateDir(dir)
@@ -123,10 +131,10 @@ export async function runSetup(io, {
     const entry = { serverPath, configPath }
     if (stat(join(dir, 'session.enc')) || stat(serverPath)) {
       say('1. Sign in again or choose another household\n2. Disconnect ' + edition.title + ' on this Mac')
-      const action = (await ask('Choose 1 or 2, or press Return to exit  ')).trim()
+      const action = (await ask('Choose 1 or 2, or press Return to exit  ', false, { step: 'manage' })).trim()
       if (action === '2') {
         say('This removes the local connection, saved session and connector. Your household data stays in Skylight. It won’t revoke the session on Skylight’s servers.')
-        if (!yes(await ask('Disconnect this Mac? [y/N]  '))) return 'cancelled'
+        if (!yes(await ask('Disconnect this Mac? [y/N]  ', false, { step: 'disconnect' }))) return 'cancelled'
         failure = 'Couldn’t disconnect. Check your Codex settings and unlock your login Keychain, then try again.'
         await locked(dir, signal, () => {
           storage.loadSession(dir)
@@ -136,7 +144,7 @@ export async function runSetup(io, {
             if (changed) settings.register(entry)
             throw err
           }
-          failure = 'Dot is disconnected. Reopen Connect Skylight.command to retry removing the local program.'
+          failure = 'Dot is disconnected. Run setup again to retry removing the local program.'
           program.removeRuntime(dir)
         })
         say('Disconnected. Quit and reopen Dot to finish.')
@@ -146,10 +154,10 @@ export async function runSetup(io, {
     }
     say('This independent connector uses skylight-mcp. Skylight grants full account access.\n' + edition.access)
     say('Data Dot reads can appear in chat. Other household members can see changes.')
-    say('\nEnter your own Skylight sign-in here in Terminal. Never paste it into chat. This sends it directly to app.ourskylight.com and never saves your password.')
+    say('\nSign in to Skylight here. Never paste it into chat. This sends it directly to app.ourskylight.com and never saves your password.')
     say('This Mac encrypts the session with a key in your login Keychain. You may need to unlock it. Other software running as you may be able to use the session.')
-    if (!yes(await ask('\nSign in and show your households? [y/N]  '))) return 'cancelled'
-    failure = 'Couldn’t sign in. Check your connection and Skylight credentials, then reopen Connect Skylight.command.'
+    if (!yes(await ask('\nSign in and show your households? [y/N]  ', false, { step: 'intro' }))) return 'cancelled'
+    failure = 'Couldn’t sign in. Check your connection and Skylight credentials, then run setup again.'
     const tokens = await signIn(io, send)
     if (!tokens) return 'cancelled'
     signal.throwIfAborted()
@@ -162,7 +170,7 @@ export async function runSetup(io, {
     labels.forEach((name, index) => say('  ' + (index + 1) + '. ' + name))
     let pick
     while (true) {
-      const input = (await ask('Household number, or Return to exit  ')).trim()
+      const input = (await ask('Household number, or Return to exit  ', false, { step: 'household', labels })).trim()
       if (!input) return 'cancelled'
       pick = Number(input) - 1
       if (/^[1-9]\d*$/.test(input) && pick < choices.length) break
@@ -173,14 +181,14 @@ export async function runSetup(io, {
     say('Setup will install a local MCP server and register this command in Codex settings.')
     say(quote(process.execPath) + ' ' + quote(serverPath))
     say('No lists or chores will be added during setup.')
-    if (!yes(await ask('Install and connect? [y/N]  '))) return 'cancelled'
+    if (!yes(await ask('Install and connect? [y/N]  ', false, { step: 'install', household: labels[pick] }))) return 'cancelled'
     failure = 'Couldn’t open the session. Unlock your login Keychain and check the ' + edition.title + ' folder permissions.'
     await locked(dir, signal, () => {
       const previous = storage.loadSession(dir)
       const hadProgram = Boolean(stat(serverPath))
       let installed = false, saved = false
       try {
-        if (tokens.expiresAt <= Date.now()) { failure = 'Your sign-in expired. Reopen Connect Skylight.command.'; stop() }
+        if (tokens.expiresAt <= Date.now()) { failure = 'Your sign-in expired. Run setup again.'; stop() }
         failure = 'Couldn’t install the connector. Check the extracted folder and available disk space.'
         const path = program.installRuntime(dir)
         installed = true
@@ -197,12 +205,12 @@ export async function runSetup(io, {
             else storage.removeSession(dir)
           }
           if (installed && !hadProgram) program.removeRuntime(dir)
-        } catch { failure = 'Setup stopped during cleanup. Reopen Connect Skylight.command and choose Disconnect.' }
+        } catch { failure = 'Setup stopped during cleanup. Run setup again and choose Disconnect.' }
         throw err
       }
     })
-    say('\nConnected to “' + labels[pick] + '”. Quit and reopen Dot, then start a new chat.')
-    say('Try “Use ' + edition.title + ' to show me our lists.” To switch households or disconnect, reopen Connect Skylight.command.')
+    say('\nConnected to “' + labels[pick] + '”. Quit and reopen Dot, then start a new chat.', { household: labels[pick] })
+    say('Try “Use ' + edition.title + ' to show me our lists.” To switch households or disconnect, run setup again.')
     return 'connected'
   } catch {
     if (signal.aborted) return 'cancelled'
@@ -212,16 +220,11 @@ export async function runSetup(io, {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
-  process.umask(0o077)
-  let io
+export async function runTerminal() {
+  const io = terminal()
   try {
-    io = terminal()
     const result = await runSetup(io)
-    if (result === 'failed') process.exitCode = 1
     if (result === 'cancelled') io.say('\nSetup cancelled.')
-  } catch {
-    console.error('Open Connect Skylight.command in Terminal on your Mac to sign in privately.')
-    process.exitCode = 1
-  } finally { io?.close() }
+    return result
+  } finally { io.close() }
 }

@@ -1,26 +1,32 @@
 # Skylight Everyday for Dot
 
-Ask Dot to add groceries, check off a routine or move a one-time chore in Skylight. The connector runs locally on a Mac when you ask for it.
+Connect Dot to one Skylight household on your Mac. Ask Dot to add groceries, check off a routine or move a one-time chore.
 
-**[Download Skylight Everyday for Mac](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest/download/Skylight-Everyday-Mac.zip)** · [Release notes and verification](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest)
+**[Download the Mac ZIP](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest/download/Skylight-Everyday-Mac.zip)** · [Release and checksum](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest)
 
-You need the desktop app with [local MCP support](https://developers.openai.com/codex/mcp/). No GitHub account is required to download the ZIP. Sign in to [Skylight](https://ourskylight.com/) with your own account first and make sure you can see the household you want to use.
+Version 1.1 opens a Mac setup window with a Christmas card. You can start it from Apple’s Script Editor without opening Terminal. No GitHub account or paid Apple developer membership is required.
 
-**Before you install**
+## Before you start
 
-This independent connector is unsigned. Its sign-in requests full Skylight account access, even though the tools below limit what Dot can do. Only continue if you trust the source and accept that access. The download contains no household, invite or sign-in details.
+- Use a Mac with the desktop app configured for [local Codex MCP servers](https://developers.openai.com/codex/mcp/). Sign in to [Skylight](https://ourskylight.com/) and confirm you can see the household you want.
+- This independent, unsigned source package requests **full Skylight account access**. Dot’s nine tools work with one selected household. Changes are visible to household members. Information Dot reads may appear in chat. Continue only if you trust the source and accept that access.
+- Setup looks for Node.js 22 or newer in ChatGPT, Codex and common Mac locations. If needed, install [Node.js LTS](https://nodejs.org/) first. The connector’s libraries are included.
 
-## Connect once
+## Open the setup window
 
-1. Download the **Mac ZIP** above and double-click it in Finder. Keep the extracted folder together.
-2. Open **Skylight Everyday** and double-click **Connect Skylight.command**. If macOS blocks the file, stop and check the exact alert against [Apple’s guidance](https://support.apple.com/en-us/102445). Leave your Mac’s security protections enabled.
-3. In Terminal, read the prompts. Enter your own email, password and any verification code there. Nothing appears while you type. Keep credentials out of chat.
-4. Choose your household by number. Confirm the name before approving installation. Press Return to cancel if the household is missing.
-5. Quit and reopen Dot. Start a new chat and ask **“Use Skylight Everyday to show me my household name and lists.”** Compare the answer with Skylight before making a change.
+1. Unzip **Skylight-Everyday-Mac.zip** in Finder. Open **Open Setup.applescript** in Script Editor. Keep the folder together.
+2. Review the source. Click **▶ Run** or press **Command-R**. Select the extracted folder if prompted. [Apple’s guide to Script Editor](https://support.apple.com/guide/script-editor/run-a-script-scpedt1069/mac) shows how to run a script.
+3. In the Christmas welcome window, click **Continue**. Enter your own Skylight login and any emailed code in the Mac window. Keep credentials out of chat.
+4. Choose your household. Confirm its name, then click **Install and Connect**. Setup leaves your lists and chores unchanged.
+5. Quit and reopen Dot. Start a new chat and ask **“Use Skylight Everyday to show me my household and lists.”** Check the result before making a change.
 
-If you want Dot to help, paste this in the desktop app.
+If macOS blocks any file, stop and compare the exact warning with [Apple’s guidance](https://support.apple.com/en-us/102445). Leave security protections on. A managed Mac may require your administrator’s help.
 
-> Help me set up Skylight Everyday on this Mac from https://github.com/marcuscortez6-source/skylight-everyday. Check the Mac requirements and verify the release ZIP against its published SHA-256 before opening it. Explain the account access. Let me handle sign-in privately in Terminal. Stop if macOS blocks the launcher. After I restart, check the connection without changing my lists or tasks.
+### Ask Dot to help
+
+If Dot can run local tools, you can start with this request instead. You may need to approve the download and opening the window.
+
+> Help me install Skylight Everyday from https://github.com/marcuscortez6-source/skylight-everyday/releases/tag/v1.1.0 on this Mac. Verify the Mac ZIP against its published SHA-256, check the source and local MCP support, and use Node.js 22 or later to run setup.mjs. Stop on any security warning. Let me handle the setup window privately. Don’t read the window, type for me or ask for my credentials.
 
 ## Everyday requests
 
@@ -35,14 +41,15 @@ Dot checks the result after each change. If it cannot verify the result, check S
 
 ## Update or disconnect
 
-For updates, download the latest release into a fresh folder. Open its launcher, choose **1**, and sign in again to replace the installed copy. There are no automatic updates.
+For an update, use a fresh download, run setup and choose **Sign In Again**. Use the same option to switch households or repair the Node path after moving the desktop app. There are no automatic updates.
 
-To disconnect, open the launcher, choose **2**, confirm and restart Dot. This removes the local program, settings entry, session and Keychain item. Your household stays in Skylight. Removing local access does not revoke the session on Skylight’s servers.
+To disconnect, open setup and choose **Disconnect…**, confirm and restart Dot. Setup removes the local connector, its settings entry, encrypted session and Keychain item. The household stays in Skylight. A session may remain valid on Skylight’s servers.
 
-## What the installer does
+## What runs on your Mac
 
-- Finds Node.js 22 or later, checking the desktop app’s bundled runtime first. The required packages are included. If no runtime is available, see [Node.js](https://nodejs.org/).
-- Sends sign-in details to `app.ourskylight.com`. It stores an encrypted session under `~/.local/share/skylight-everyday` with a key in the Mac login Keychain. It does not save your password. Other software running under your Mac login could still use that session.
-- Registers the local `skylight_everyday` server in Codex settings with write approvals enabled. It exposes six read operations and three operations that can make changes. Data Dot reads can appear in chat. Household members can see changes.
+- The [Script Editor source](Open%20Setup.applescript) finds Node and starts [setup.mjs](setup.mjs). The installer uses native Mac windows. It starts no local web server and needs no administrator privileges.
+- The login goes to `app.ourskylight.com`. Setup never saves your password. It stores an encrypted session under `~/.local/share/skylight-everyday` with a key in your login Keychain. Other software under your Mac login could use that session.
+- Setup registers `skylight_everyday` in Codex settings with approval for writes. Dot can use six read operations and three operations that can make changes.
+- You can also run `node setup.mjs` from the extracted folder for the Mac window, or `node setup.mjs --terminal` for text prompts. Use `node --test tests/*.test.mjs` from the source repository for offline tests with simulated accounts and Keychain.
 
-This project uses [skylight-mcp](https://github.com/chrischall/skylight-mcp). See [third-party notices](THIRD_PARTY_NOTICES.md) for the included libraries. With a local checkout and Node installed, run `node --test tests/*.test.mjs` for offline checks using a simulated household and Keychain.
+This project uses [skylight-mcp](https://github.com/chrischall/skylight-mcp). See [third-party notices](THIRD_PARTY_NOTICES.md) for the included libraries.
