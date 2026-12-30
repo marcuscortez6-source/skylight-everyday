@@ -23,13 +23,23 @@ function security(args, input) {
   return result.stdout?.trim() ?? ''
 }
 
-function keychain(id) {
-  const name = 'local.skylight-dot.session.v1.' + id.toString('hex')
-  const match = ['-a', account, '-s', name]
-  const output = security(['login-keychain', '-d', 'user'])
+function loginKeychainPath() {
+  // With a domain flag, some macOS versions return status 1 and no path.
+  // Ask for this user's login Keychain directly. Never substitute a default store.
+  const output = security(['login-keychain'])
   const path = output.startsWith('"') && output.endsWith('"') ? output.slice(1, -1) : output
   // The interactive command's only variable text besides hex is this quoted path.
   check(isAbsolute(path) && !/["\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(path))
+  return path
+}
+
+// Check availability before sign-in. This looks up a path only, not any keys.
+export function checkLoginKeychain() { loginKeychainPath() }
+
+function keychain(id) {
+  const name = 'local.skylight-dot.session.v1.' + id.toString('hex')
+  const match = ['-a', account, '-s', name]
+  const path = loginKeychainPath()
   const read = () => {
     const hex = security(['find-generic-password', ...match, '-w', path])
     check(/^[0-9a-f]{64}$/.test(hex))

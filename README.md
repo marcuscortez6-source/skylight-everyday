@@ -4,7 +4,7 @@ Connect Dot to one Skylight household on your Mac. Ask Dot to add groceries, che
 
 **[Download the Mac ZIP](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest/download/Skylight-Everyday-Mac.zip)** · [Release and checksum](https://github.com/marcuscortez6-source/skylight-everyday/releases/latest)
 
-Version 1.1 opens a Mac setup window with a Christmas card. You can start it from Apple’s Script Editor without opening Terminal. No GitHub account or paid Apple developer membership is required.
+Version 1.1.1 fixes the login Keychain lookup and checks it before asking for your Skylight credentials. You can start it from Apple’s Script Editor without opening Terminal. No GitHub account or paid Apple developer membership is required.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ If macOS blocks any file, stop and compare the exact warning with [Apple’s gui
 
 If Dot can run local tools, you can start with this request instead. You may need to approve the download and opening the window.
 
-> Help me install Skylight Everyday from https://github.com/marcuscortez6-source/skylight-everyday/releases/tag/v1.1.0 on this Mac. Verify the Mac ZIP against its published SHA-256, check the source and local MCP support, and use Node.js 22 or later to run setup.mjs. Stop on any security warning. Let me handle the setup window privately. Don’t read the window, type for me or ask for my credentials.
+> Help me install Skylight Everyday from https://github.com/marcuscortez6-source/skylight-everyday/releases/tag/v1.1.1 on this Mac. Verify the Mac ZIP against its published SHA-256, check the source and local MCP support, and use Node.js 22 or later to run setup.mjs. Stop on any security warning. Let me handle the setup window privately. Don’t read the window, type for me or ask for my credentials.
 
 ## Everyday requests
 

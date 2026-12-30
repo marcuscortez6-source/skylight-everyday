@@ -1,4 +1,4 @@
-Skylight Everyday for Dot   •   Mac   •   1.1.0
+Skylight Everyday for Dot   •   Mac   •   1.1.1
 
 Open the setup window
 
@@ -23,4 +23,4 @@ This is an unsigned source package. If macOS blocks a file, stop and share the e
 To update or switch households, open setup again and choose Sign In Again. To remove this Mac’s connection, choose Disconnect and confirm. Restart Dot afterward. Your household stays in Skylight. A server session may remain valid.
 
 Guide and checksums
-https://github.com/marcuscortez6-source/skylight-everyday/releases/tag/v1.1.0
+https://github.com/marcuscortez6-source/skylight-everyday/releases/tag/v1.1.1

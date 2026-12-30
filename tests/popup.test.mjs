@@ -48,6 +48,9 @@ function fixture(t) {
       removeRuntime() { mock.writes.push('remove'); fs.unlinkSync(server) },
     },
     storage: {
+      checkLoginKeychain() {
+        if (mock.lookupError) throw new Error('raw-error')
+      },
       loadSession: () => mock.session,
       saveSession(_, value) { mock.writes.push('save'); mock.session = value },
       removeSession() { mock.writes.push('clear'); mock.session = null },
@@ -128,6 +131,16 @@ test('the popup rejects invalid choices and a window error never authorizes a wr
     { message: 'Setup window unavailable.' })
   assert.deepEqual(m.writes, [])
   assert.equal(m.session, null)
+})
+
+test('the popup checks Keychain availability before requesting credentials', async t => {
+  const m = fixture(t)
+  m.lookupError = true
+  assert.equal(await m.run(), 'failed')
+  assert.deepEqual(m.steps, ['intro', 'failed'])
+  assert.match(m.dialogs.at(-1).message, /locate your login Keychain/)
+  assert.deepEqual(m.requests, [])
+  assert.deepEqual(m.writes, [])
 })
 
 test('popup reports sign-in and registration failures without exposing raw errors or retaining a new session', async t => {

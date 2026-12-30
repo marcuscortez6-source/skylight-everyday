@@ -157,6 +157,8 @@ export async function runSetup(io, {
     say('\nSign in to Skylight here. Never paste it into chat. This sends it directly to app.ourskylight.com and never saves your password.')
     say('This Mac encrypts the session with a key in your login Keychain. You may need to unlock it. Other software running as you may be able to use the session.')
     if (!yes(await ask('\nSign in and show your households? [y/N]  ', false, { step: 'intro' }))) return 'cancelled'
+    failure = 'macOS couldn’t locate your login Keychain. Check that it appears in Keychain Access, then run setup again. No sign-in details were sent.'
+    storage.checkLoginKeychain?.()
     failure = 'Couldn’t sign in. Check your connection and Skylight credentials, then run setup again.'
     const tokens = await signIn(io, send)
     if (!tokens) return 'cancelled'
@@ -193,7 +195,7 @@ export async function runSetup(io, {
         const path = program.installRuntime(dir)
         installed = true
         if (path !== serverPath) stop()
-        failure = 'Couldn’t save the session. Unlock your login Keychain and allow the request, then try again.'
+        failure = 'Skylight accepted your sign-in, but this Mac couldn’t save the encrypted session. Check login Keychain access and available disk space, then try again.'
         storage.saveSession(dir, { frameId, tokens })
         saved = true
         failure = 'Couldn’t register Skylight. Check for an existing ' + edition.id + ' entry or edited settings in Codex.'
