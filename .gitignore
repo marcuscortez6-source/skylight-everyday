@@ -1,0 +1,14 @@
+.DS_Store
+.env*
+.codex/
+config.toml
+tokens.json
+recent.json
+session.enc
+*.lock
+*.log
+*.zip
+cache/
+personal/
+__pycache__/
+dist-release/

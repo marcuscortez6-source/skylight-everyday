@@ -1,0 +1,39 @@
+Skylight Everyday for Dot  |  Mac
+
+Ask Dot to update your grocery list, check off a task or move a one-time chore. Dot acts when you ask. Nothing runs in the background.
+
+Before you connect
+
+• Use a Mac with the ChatGPT desktop app (Dot) set up for local Codex MCP servers.
+• Open Skylight with your own account. Make sure you can see the calendar you want to use. For a shared household, accept its invitation first. This ZIP gives you no access to anyone else’s calendar.
+• The independent skylight-mcp connector requests full Skylight account access. Dot’s tools are limited to reading profiles, lists and tasks and making the changes described here in one household. Household members can see changes. Information Dot reads may appear in chat.
+
+Connect once
+
+1. Unzip the whole folder. In Finder, double-click Connect Skylight.command. Keep the Connector folder beside it.
+2. Terminal opens. Read the prompts. To continue, type y and press Return. Enter your own Skylight email, password and any code Skylight emails you. Nothing appears as you type. Keep these details out of chat.
+3. Choose your household by number. Check its name before you approve the install. If it’s missing, press Return to cancel. Setup leaves your lists and tasks alone.
+4. Quit and reopen Dot. In a new chat, ask “Use Skylight Everyday to show me my household name and lists.” Compare them with Skylight before asking Dot to change anything.
+
+Try an everyday request
+
+“Add coffee to my Skylight Grocery List if it’s missing.”
+“I bought the coffee. Check it off in Skylight.”
+“Mark today’s 9 am plant watering done.”
+“Move my one-time package pickup from Friday to Saturday at 10 am.”
+
+Dot checks the live list or task and reads it again after a change. It reopens a checked item instead of adding a duplicate. For an up-for-grabs chore, say who did it. Include the profile, day and time if several tasks have the same name.
+
+Dot can check off one occurrence of a routine or recurring chore. Use Skylight to change a repeating or linked task’s schedule. Dot can’t delete tasks, place orders or send invitations. If a change is uncertain, check Skylight before trying again.
+
+Help and removal
+
+If macOS blocks this unsigned file, stop and check with the sender. You can keep using Skylight on its own. If setup can’t find Node.js, it needs version 22 or later. The launcher looks for the desktop app’s copy first.
+
+Your sign-in goes to app.ourskylight.com. The connector saves an encrypted session on this Mac with the key in your login Keychain. It never saves your password. Other software running under your Mac login could still use the session.
+
+Keep this folder. Reopen Connect Skylight.command and choose 1 to switch households or 2 to disconnect. Then restart Dot. Disconnecting removes this connector and its saved session from your Mac. It leaves your Skylight data alone and doesn’t revoke the session on Skylight’s servers.
+
+Underlying package (skylight-mcp 1.8.2)  https://github.com/chrischall/skylight-mcp
+Mac MCP setup  https://developers.openai.com/codex/mcp/
+Skylight task controls  https://skylight.zendesk.com/hc/en-us/articles/44738601403931-Tasks-Routines-and-Chores
